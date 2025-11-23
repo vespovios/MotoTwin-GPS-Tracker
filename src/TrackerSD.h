@@ -10,12 +10,13 @@ class TrackerSD
   public:
     TrackerSD(int sd_chipSelect);
     void begin();
-    SdFat getSd();
+    SdFat& getSdRef();   // renamed, still returns a reference
   private:
     int _sd_chipSelect;
     SdFat _sd;
-    File32 _file;
+    FsFile _file;
 };
+
 
 TrackerSD *getTrackerSD();
 

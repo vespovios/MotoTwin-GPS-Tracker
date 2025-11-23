@@ -33,7 +33,7 @@ const char *lapTimerFilename = "laptimer.dat";
 // Loads the Distances from a file
 void loadDistances()
 {
-    File32 file = getTrackerSD()->getSd().open(distancesFilename);
+    FsFile file = getTrackerSD()->getSdRef().open(distancesFilename);
 
     // Allocate a temporary JsonDocument
     // Don't forget to change the capacity to match your requirements.
@@ -64,10 +64,10 @@ void saveDistances()
     getTrackerSD()->begin();
 
     // Delete existing file, otherwise the configuration is appended to the file
-    getTrackerSD()->getSd().remove(distancesFilename);
+    getTrackerSD()->getSdRef().remove(distancesFilename);
 
     // Open file for writing
-    File32 file = getTrackerSD()->getSd().open(distancesFilename, FILE_WRITE);
+    FsFile file = getTrackerSD()->getSdRef().open(distancesFilename, FILE_WRITE);
     if (!file)
     {
         Serial.println(F("Failed to create file"));
@@ -114,10 +114,10 @@ void saveTrackerConfig()
     getTrackerSD()->begin();
 
     // Delete existing file, otherwise the configuration is appended to the file
-    getTrackerSD()->getSd().remove(configFilename);
+    getTrackerSD()->getSdRef().remove(configFilename);
 
     // Open file for writing
-    File32 file = getTrackerSD()->getSd().open(configFilename, FILE_WRITE);
+    FsFile file = getTrackerSD()->getSdRef().open(configFilename, FILE_WRITE);
     if (!file)
     {
         Serial.println(F("Failed to create file"));
@@ -177,7 +177,7 @@ void saveTrackerConfig()
 void deleteTackerConfig()
 {
     getTrackerSD()->begin();
-    getTrackerSD()->getSd().remove(configFilename);
+    getTrackerSD()->getSdRef().remove(configFilename);
 }
 
 void initTrackerConfig() {
@@ -208,7 +208,7 @@ void initTrackerConfig() {
 void loadTrackerConfig()
 {
     Serial.println("loadTrackerConfig");
-    File32 file = getTrackerSD()->getSd().open(configFilename);
+    FsFile file = getTrackerSD()->getSdRef().open(configFilename);
 
     // Allocate a temporary JsonDocument
     // Don't forget to change the capacity to match your requirements.
@@ -289,8 +289,8 @@ void trackPostionLoop()
         char filename[14];
         sprintf(filename, "%02d%02d%02dtr.gpx", (year()-2000), month(), day());
 
-        bool fileExists = getTrackerSD()->getSd().exists(filename);
-        File32 file = getTrackerSD()->getSd().open(filename, FILE_WRITE);
+        bool fileExists = getTrackerSD()->getSdRef().exists(filename);
+        FsFile file = getTrackerSD()->getSdRef().open(filename, FILE_WRITE);
 
         if (!file)
         {
@@ -300,9 +300,9 @@ void trackPostionLoop()
             char messageRow2[20] = "";
             showMessageScreen(messageRow1, messageRow2);
             
-            getTrackerSD()->getSd().errorPrint(&Serial);
-            Serial.println(getTrackerSD()->getSd().sdErrorCode());
-            Serial.println(getTrackerSD()->getSd().sdErrorData());
+            getTrackerSD()->getSdRef().errorPrint(&Serial);
+            Serial.println(getTrackerSD()->getSdRef().sdErrorCode());
+            Serial.println(getTrackerSD()->getSdRef().sdErrorData());
         }
         else
         {   
@@ -371,8 +371,8 @@ void trackWaypoint()
     char filename[14];
     sprintf(filename, "%02d%02d%02dwp.gpx", (year()-2000), month(), day());
 
-    bool fileExists = getTrackerSD()->getSd().exists(filename);
-    File32 file = getTrackerSD()->getSd().open(filename, O_WRITE | O_CREAT | O_AT_END);
+    bool fileExists = getTrackerSD()->getSdRef().exists(filename);
+    FsFile file = getTrackerSD()->getSdRef().open(filename, O_WRITE | O_CREAT | O_AT_END);
 
     if (!file)
     {
@@ -381,9 +381,9 @@ void trackWaypoint()
         char messageRow2[20] = "";
         showMessageScreen(messageRow1, messageRow2);
         
-        getTrackerSD()->getSd().errorPrint(&Serial);
-        Serial.println(getTrackerSD()->getSd().sdErrorCode());
-        Serial.println(getTrackerSD()->getSd().sdErrorData());
+        getTrackerSD()->getSdRef().errorPrint(&Serial);
+        Serial.println(getTrackerSD()->getSdRef().sdErrorCode());
+        Serial.println(getTrackerSD()->getSdRef().sdErrorData());
     }
     else
     {   
@@ -467,10 +467,10 @@ void saveLapTimerData()
     getTrackerSD()->begin();
 
     // Delete existing file, otherwise the data is appended to the file
-    getTrackerSD()->getSd().remove(lapTimerFilename);
+    getTrackerSD()->getSdRef().remove(lapTimerFilename);
 
     // Open file for writing
-    File32 file = getTrackerSD()->getSd().open(lapTimerFilename, FILE_WRITE);
+    FsFile file = getTrackerSD()->getSdRef().open(lapTimerFilename, FILE_WRITE);
     if (!file)
     {
         Serial.println(F("Failed to create file"));
@@ -516,7 +516,7 @@ void saveLapTimerData()
 void loadLapTimerData()
 {
     Serial.println("loadLapTimerData");
-    File32 file = getTrackerSD()->getSd().open(lapTimerFilename);
+    FsFile file = getTrackerSD()->getSdRef().open(lapTimerFilename);
 
     // Allocate a temporary JsonDocument
     // Don't forget to change the capacity to match your requirements.

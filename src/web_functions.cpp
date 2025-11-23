@@ -83,18 +83,19 @@ bool handleDownload(String uri)
     Serial.println(filename);
 
     char message[22] = "gets downloaded";
-    char* fileNameAsChar =  (char*)filename.c_str();
+    char* fileNameAsChar = (char*)filename.c_str();
     showMessageScreen(message, fileNameAsChar);
 
-    File32 file = getTrackerSD()->getSd().open(filename, O_READ);
+    FsFile file = getTrackerSD()->getSdRef().open(filename, O_READ);
     if (!file)
     {
         Serial.println("Datei kann nicht lesend geöffnet werden!");
+        server.send(404, "text/plain", "File not found");
         return false;
     }
 
-    char filenameGelesen[13];
-    file.getName(filenameGelesen, 13);
+    char filenameGelesen[32];
+    file.getName(filenameGelesen, sizeof(filenameGelesen));
 
     Serial.print(filename);
     Serial.print("->");
@@ -102,7 +103,34 @@ bool handleDownload(String uri)
     Serial.print(" Size: ");
     Serial.println(file.size());
 
-    server.streamFile(file, "application/gpx+xml");
+    // Manually stream the file to the client instead of server.streamFile()
+    WiFiClient client = server.client();
+    if (!client) {
+        file.close();
+        return false;
+    }
+
+    const char* contentType = "application/gpx+xml";
+
+    // HTTP headers
+    client.printf(
+        "HTTP/1.1 200 OK\r\n"
+        "Content-Type: %s\r\n"
+        "Content-Length: %llu\r\n"
+        "Connection: close\r\n"
+        "\r\n",
+        contentType,
+        (unsigned long long)file.size()
+    );
+
+    // Stream file body
+    uint8_t buffer[1024];
+    while (file.available()) {
+        size_t n = file.read(buffer, sizeof(buffer));
+        if (!n) break;
+        client.write(buffer, n);
+    }
+
     file.close();
     return true;
 }
@@ -120,7 +148,7 @@ void handleDelete()
     char* fileNameAsChar =  (char*)filename.c_str();
     showMessageScreen(message, fileNameAsChar);
 
-    File32 file = getTrackerSD()->getSd().open(filename, O_READ);
+    FsFile file = getTrackerSD()->getSdRef().open(filename, O_READ);
     if (!file)
     {
         return server.send(404, "text/plain", "FileNotFound");
@@ -129,7 +157,7 @@ void handleDelete()
 
     char filenameChar[50];
     filename.toCharArray(filenameChar,50);
-    getTrackerSD()->getSd().remove(filenameChar);
+    getTrackerSD()->getSdRef().remove(filenameChar);
 
     server.sendHeader("Location", "/", true);   //Redirect to our html web page  
     server.send(302, "text/plane", "");

@@ -44,8 +44,9 @@ void TrackerSD::begin()
     SdFile::dateTimeCallback(dateTimeSdFat);
 }
 
-SdFat TrackerSD::getSd()
+SdFat& TrackerSD::getSdRef()
 {
     return _sd;
 }
+
 
